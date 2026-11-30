@@ -5,7 +5,7 @@ Twelve days of PyTorch, written out in full. Day 1 is an ordinary decoder-only t
 This is the code for a 12-part Medium series. The model keeps the DeepSeek architecture: latent attention, a mixture of experts, multi-token prediction, FP8, and GRPO. The code, the notes, and the choices around data and training are written for this series.
 
 
-Day 1 is the only code in the repo. The rest of this page is the order the series will be built in.
+Day 1 and Day 2 are in the repo. The rest of this page is the order the series will be built in.
 
 ## What the model becomes
 
@@ -28,10 +28,10 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 
 ## Roadmap
 
-| Day | Code | What it covers | Article |
+| Day | Code | What it covers | Medium |
 | --- | --- | --- | --- |
-| 01 | [`day-01-baseline-gpt/mini_gpt.ipynb`](./day-01-baseline-gpt/mini_gpt.ipynb) | Causal self-attention, a pre-norm block, and the autoregressive loop | not published |
-| 02 | `day-02-kv-cache/` | KV cache, and the trade between speed and memory | not published |
+| 01 | [`day-01-baseline-gpt/mini_gpt.ipynb`](./day-01-baseline-gpt/mini_gpt.ipynb) | Causal self-attention, a pre-norm block, and the autoregressive loop | [You built an LLM. Now teach it to think](https://medium.com/@Yash_Bhardwaj/you-built-an-llm-now-teach-it-to-actually-think-deepseek-r1-from-scratch-in-12-days-353b71f8d04d) |
+| 02 | [`day-02-KV- cache/kv_cache_gpt.ipynb`](./day-02-KV-%20cache/kv_cache_gpt.ipynb) | KV cache, and the trade between speed and memory | not published |
 | 03 | `day-03-mqa-and-gqa/` | Multi-query attention and grouped-query attention | not published |
 | 04 | `day-04-rope-embeddings/` | Rotary position embeddings | not published |
 | 05 | `day-05-multi-head-latent-attention/` | Multi-head latent attention, and RoPE on the part that stays uncompressed | not published |
@@ -43,7 +43,7 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 | 11 | `day-11-grpo-reinforcement-learning/` | Group Relative Policy Optimization | not published |
 | 12 | `day-12-distillation-and-inference/` | Distillation, and a CLI for inference | not published |
 
-Days 02 to 12 are folder names for code that is not written yet. They are not links.
+Days 03 to 12 are folder names for code that is not written yet. They are not links.
 
 ## Run Day 1
 

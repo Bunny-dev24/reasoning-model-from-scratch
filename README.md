@@ -1,11 +1,10 @@
 # Build a DeepSeek model from scratch
 
-Twelve days of PyTorch, written out in full. Day 1 is an ordinary decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Each later day replaces one part of that model with an idea from DeepSeek-V3 or DeepSeek-R1.
+Twelve days of PyTorch, written out in full. Days 1 to 3 are in the repo.
+
+Day 1 is a decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Day 2 keeps the keys and values, so the next token does not rebuild them. Day 3 shares those keys across query heads. Four key heads, two, or one: grouped-query attention down to multi-query attention. The later days replace more of this model with pieces from DeepSeek-V3 and DeepSeek-R1.
 
 This is the code for a 12-part Medium series. The model keeps the DeepSeek architecture: latent attention, a mixture of experts, multi-token prediction, FP8, and GRPO. The code, the notes, and the choices around data and training are written for this series.
-
-
-Day 1 and Day 2 are in the repo. The rest of this page is the order the series will be built in.
 
 ## What the model becomes
 
@@ -32,7 +31,7 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 | --- | --- | --- | --- |
 | 01 | [`day-01-baseline-gpt/mini_gpt.ipynb`](./day-01-baseline-gpt/mini_gpt.ipynb) | Causal self-attention, a pre-norm block, and the autoregressive loop | [You built an LLM. Now teach it to think](https://medium.com/@Yash_Bhardwaj/you-built-an-llm-now-teach-it-to-actually-think-deepseek-r1-from-scratch-in-12-days-353b71f8d04d) |
 | 02 | [`day-02-KV- cache/kv_cache_gpt.ipynb`](./day-02-KV-%20cache/kv_cache_gpt.ipynb) | KV cache, and the trade between speed and memory | not published |
-| 03 | `day-03-mqa-and-gqa/` | Multi-query attention and grouped-query attention | not published |
+| 03 | [`day-03-mqa-gqa/mqa_gqa.ipynb`](./day-03-mqa-gqa/mqa_gqa.ipynb) | Multi-query attention and grouped-query attention | not published |
 | 04 | `day-04-rope-embeddings/` | Rotary position embeddings | not published |
 | 05 | `day-05-multi-head-latent-attention/` | Multi-head latent attention, and RoPE on the part that stays uncompressed | not published |
 | 06 | `day-06-mixture-of-experts/` | Shared experts, routed experts, and aux-loss-free balancing | not published |
@@ -43,24 +42,39 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 | 11 | `day-11-grpo-reinforcement-learning/` | Group Relative Policy Optimization | not published |
 | 12 | `day-12-distillation-and-inference/` | Distillation, and a CLI for inference | not published |
 
-Days 03 to 12 are folder names for code that is not written yet. They are not links.
+Days 04 to 12 are folder names for code that is not written yet. They are not links.
 
-## Run Day 1
-
-The notebook needs PyTorch. It does not load trained weights. The token ids it prints are draws from a random model. The useful output is the parameter count and the shapes: 4 prompt tokens plus 10 new tokens is a row of length 14.
+## Run
 
 ```bash
 pip install -r requirements.txt
+```
+
+None of the notebooks load trained weights.
+
+Day 1 prints a parameter count and the shapes. Four prompt tokens plus 10 new ones is a row of length 14. The ids are draws from a random model.
+
+```bash
 jupyter notebook day-01-baseline-gpt/mini_gpt.ipynb
 ```
 
-`tiktoken` and TinyStories show up on Day 9. Day 1 does not use them.
-
-Once this repo is on GitHub:
+Day 2 runs the same prompt twice, once rebuilding the keys and once reading them from the cache. The two rows of ids match. The print is the time for each, and the cache size.
 
 ```bash
-git clone https://github.com/<username>/deepseek-from-scratch.git
-cd deepseek-from-scratch
+jupyter notebook "day-02-KV- cache/kv_cache_gpt.ipynb"
+```
+
+Day 3 runs one model four ways: 8 key heads, 4, 2, and 1. The parameter count barely moves. The cache drops with the key heads, from 3180 KB down to 397.5 KB on this setup.
+
+```bash
+jupyter notebook day-03-mqa-gqa/mqa_gqa.ipynb
+```
+
+`tiktoken` and TinyStories show up on Day 9. These three days do not use them.
+
+```bash
+git clone https://github.com/Bunny-dev24/reasoning-model-from-scratch.git
+cd reasoning-model-from-scratch
 ```
 
 ## Stack

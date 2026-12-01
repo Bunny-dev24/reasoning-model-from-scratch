@@ -85,4 +85,8 @@ PyTorch only, as plain tensor operations. The model is not built from Hugging Fa
 
 *Build a DeepSeek Model (From Scratch)*. Dr. Raj Abhijit Dandekar, Rajat Dandekar, Naman Dwivedi, and Sreedath Panat. Manning.
 
-The shared part is the technology and the architecture. The implementation and the writeups are this series.
+The shared part is the technology and the architecture. The implementation and the writeups are this series. The book is not covered by the license below.
+
+## License
+
+The code and the notebooks in this repository are [MIT](./LICENSE).

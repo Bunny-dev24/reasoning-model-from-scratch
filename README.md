@@ -1,8 +1,8 @@
 # Build a DeepSeek model from scratch
 
-Twelve days of PyTorch, written out in full. Days 1 to 7 are in the repo.
+Twelve days of PyTorch, written out in full. Days 1 to 8 are in the repo.
 
-Day 1 is a decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Day 2 keeps the keys and values, so the next token does not rebuild them. Day 3 shares those keys across query heads. Four key heads, two, or one: grouped-query attention down to multi-query attention. Day 4 puts position into the query and the key by rotating them, so the score depends on the gap between two tokens. Day 5 stores a short summary of each token instead of a full key and value per head, and rebuilds the heads when scoring. Day 6 splits the feed-forward into shared experts that always run and routed experts that a token only partly wakes. A bias, not an extra loss, nudges the routing toward a fair share. Day 7 puts latent attention, RMSNorm, and that mixture into one model that can write a continuation. The later days replace more of this model with pieces from DeepSeek-V3 and DeepSeek-R1.
+Day 1 is a decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Day 2 keeps the keys and values, so the next token does not rebuild them. Day 3 shares those keys across query heads. Four key heads, two, or one: grouped-query attention down to multi-query attention. Day 4 puts position into the query and the key by rotating them, so the score depends on the gap between two tokens. Day 5 stores a short summary of each token instead of a full key and value per head, and rebuilds the heads when scoring. Day 6 splits the feed-forward into shared experts that always run and routed experts that a token only partly wakes. A bias, not an extra loss, nudges the routing toward a fair share. Day 7 puts latent attention, RMSNorm, and that mixture into one model that can write a continuation. Day 8 keeps the next-token loss and adds two further guesses along the same sentence, used while training. The later days replace more of this model with pieces from DeepSeek-V3 and DeepSeek-R1.
 
 This is the code for a 12-part Medium series. The model keeps the DeepSeek architecture: latent attention, a mixture of experts, multi-token prediction, FP8, and GRPO. The code, the notes, and the choices around data and training are written for this series.
 
@@ -36,13 +36,13 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 | 05 | [`day-05-multi-latent-attention/mla.ipynb`](./day-05-multi-latent-attention/mla.ipynb) | Multi-head latent attention, and RoPE on the position piece only | not published |
 | 06 | [`day-06-mixture-of-experts/deepseek_moe.ipynb`](./day-06-mixture-of-experts/deepseek_moe.ipynb) | Shared experts, routed experts, and aux-loss-free balancing | not published |
 | 07 | [`day-07-mini-deepseek-assembly/mini_deepseek.ipynb`](./day-07-mini-deepseek-assembly/mini_deepseek.ipynb) | MLA, DeepSeek-MoE, and RMSNorm in one model | not published |
-| 08 | `day-08-multi-token-prediction/` | Multi-token prediction and its training loss | not published |
+| 08 | [`day-8-multi-token-prediction/mtp.ipynb`](./day-8-multi-token-prediction/mtp.ipynb) | Multi-token prediction and its training loss | not published |
 | 09 | `day-09-fp8-quantization-and-pretraining/` | TinyStories, the GPT-2 tokenizer, FP8, and a training loop | not published |
 | 10 | `day-10-dualpipe-parallelism/` | DualPipe bidirectional pipeline parallelism | not published |
 | 11 | `day-11-grpo-reinforcement-learning/` | Group Relative Policy Optimization | not published |
 | 12 | `day-12-distillation-and-inference/` | Distillation, and a CLI for inference | not published |
 
-Days 08 to 12 are folder names for code that is not written yet. They are not links.
+Days 09 to 12 are folder names for code that is not written yet. They are not links.
 
 ## Run
 
@@ -94,7 +94,13 @@ Day 7 writes 64 tokens after a 12-token prompt. The row is 76. The latent cache 
 jupyter notebook day-07-mini-deepseek-assembly/mini_deepseek.ipynb
 ```
 
-`tiktoken` and TinyStories show up on Day 9. These seven days do not use them.
+Day 8 shifts one sentence through the main guess and two further guesses, then runs one training step. The three losses sit near 10.8, the total matches the weighted formula, and the backward pass reaches the trunk and both extra heads.
+
+```bash
+jupyter notebook day-8-multi-token-prediction/mtp.ipynb
+```
+
+`tiktoken` and TinyStories show up on Day 9. These eight days do not use them.
 
 ```bash
 git clone https://github.com/Bunny-dev24/reasoning-model-from-scratch.git

@@ -1,8 +1,8 @@
 # Build a DeepSeek model from scratch
 
-Twelve days of PyTorch, written out in full. Days 1 to 9 are in the repo.
+Twelve days of PyTorch, written out in full. Days 1 to 10 are in the repo.
 
-Day 1 is a decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Day 2 keeps the keys and values, so the next token does not rebuild them. Day 3 shares those keys across query heads. Four key heads, two, or one: grouped-query attention down to multi-query attention. Day 4 puts position into the query and the key by rotating them, so the score depends on the gap between two tokens. Day 5 stores a short summary of each token instead of a full key and value per head, and rebuilds the heads when scoring. Day 6 splits the feed-forward into shared experts that always run and routed experts that a token only partly wakes. A bias, not an extra loss, nudges the routing toward a fair share. Day 7 puts latent attention, RMSNorm, and that mixture into one model that can write a continuation. Day 8 keeps the next-token loss and adds two further guesses along the same sentence, used while training. Day 9 turns TinyStories into GPT-2 token ids, trains that model, and runs the block linear layers through tile-wise FP8. The later days replace more of this model with pieces from DeepSeek-V3 and DeepSeek-R1.
+Day 1 is a decoder-only transformer: causal self-attention, pre-norm blocks, and a loop that samples the next token. Day 2 keeps the keys and values, so the next token does not rebuild them. Day 3 shares those keys across query heads. Four key heads, two, or one: grouped-query attention down to multi-query attention. Day 4 puts position into the query and the key by rotating them, so the score depends on the gap between two tokens. Day 5 stores a short summary of each token instead of a full key and value per head, and rebuilds the heads when scoring. Day 6 splits the feed-forward into shared experts that always run and routed experts that a token only partly wakes. A bias, not an extra loss, nudges the routing toward a fair share. Day 7 puts latent attention, RMSNorm, and that mixture into one model that can write a continuation. Day 8 keeps the next-token loss and adds two further guesses along the same sentence, used while training. Day 9 turns TinyStories into GPT-2 token ids, trains that model, and runs the block linear layers through tile-wise FP8. Day 10 cuts that training step across four pipeline stages. A micro-batch walks the stages, the gradient walks back, and the update still matches a single-machine run. DualPipe then feeds the pipe from both ends, so a GPU can work on one stream while the other stream's communication is in flight. The later days replace more of this model with pieces from DeepSeek-V3 and DeepSeek-R1.
 
 This is the code for a 12-part Medium series. The model keeps the DeepSeek architecture: latent attention, a mixture of experts, multi-token prediction, FP8, and GRPO. The code, the notes, and the choices around data and training are written for this series.
 
@@ -20,7 +20,8 @@ Day 06   DeepSeek mixture-of-experts
 Day 07   Those pieces assembled into one Mini-DeepSeek
 Day 08   Multi-token prediction
 Day 09   Pre-training on TinyStories, and FP8
-Day 10   DualPipe: pipeline parallelism with compute and communication overlapped
+Day 10   DualPipe
+            pipeline stages, micro-batches, both ends of the pipe
 Day 11   GRPO, with a reward that can be checked
 Day 12   Distill the reasoning model, and talk to it from a small CLI
 ```
@@ -38,11 +39,11 @@ Day 12   Distill the reasoning model, and talk to it from a small CLI
 | 07 | [`day-07-mini-deepseek-assembly/mini_deepseek.ipynb`](./day-07-mini-deepseek-assembly/mini_deepseek.ipynb) | MLA, DeepSeek-MoE, and RMSNorm in one model | not published |
 | 08 | [`day-8-multi-token-prediction/mtp.ipynb`](./day-8-multi-token-prediction/mtp.ipynb) | Multi-token prediction and its training loss | not published |
 | 09 | [`day-09-fp8-quantization-and-pretraining/fp8_pretrain.ipynb`](./day-09-fp8-quantization-and-pretraining/fp8_pretrain.ipynb) | TinyStories, the GPT-2 tokenizer, FP8, and a training loop | not published |
-| 10 | `day-10-dualpipe-parallelism/` | DualPipe bidirectional pipeline parallelism | not published |
+| 10 | [`day-10-dualpipe-parallelism/dualpipe.ipynb`](./day-10-dualpipe-parallelism/dualpipe.ipynb) | Pipeline stages, the bubble, and DualPipe from both ends | not published |
 | 11 | `day-11-grpo-reinforcement-learning/` | Group Relative Policy Optimization | not published |
 | 12 | `day-12-distillation-and-inference/` | Distillation, and a CLI for inference | not published |
 
-Days 10 to 12 are folder names for code that is not written yet. They are not links.
+Days 11 and 12 are folder names for code that is not written yet. They are not links.
 
 ## Run
 
@@ -106,7 +107,13 @@ Day 9 tokenizes one sentence, loads 300 TinyStories, and shows one loud number f
 jupyter notebook day-09-fp8-quantization-and-pretraining/fp8_pretrain.ipynb
 ```
 
-Day 9 is the first day that uses `tiktoken` and TinyStories.
+Day 10 walks one window through four stages, then runs eight micro-batches. The pipelined loss matches the single-machine loss, 6.417176, and the largest gradient difference is 0. The same match holds after the micro-batches are split into two DualPipe streams. The GPipe and 1F1B grids for four GPUs and four micro-batches both leave 42.9% of the slots idle. DualPipe fills from both ends, and one steady clock shows each GPU busy on both directions. The run is a one-process simulation. It does not launch four GPUs.
+
+```bash
+jupyter notebook day-10-dualpipe-parallelism/dualpipe.ipynb
+```
+
+Day 9 is the first day that uses `tiktoken` and TinyStories. Day 10 stays on PyTorch only.
 
 ```bash
 git clone https://github.com/Bunny-dev24/reasoning-model-from-scratch.git
@@ -115,7 +122,7 @@ cd reasoning-model-from-scratch
 
 ## Stack
 
-PyTorch only, as plain tensor operations. The model is not built from Hugging Face `transformers` classes. Day 9 adds the GPT-2 tokenizer through `tiktoken`, and trains on TinyStories so the run fits on one machine. `datasets` is only the loader for that corpus.
+PyTorch only, as plain tensor operations. The model is not built from Hugging Face `transformers` classes. Day 9 adds the GPT-2 tokenizer through `tiktoken`, and trains on TinyStories so the run fits on one machine. `datasets` is only the loader for that corpus. Day 10 simulates pipeline stages on one process. It does not launch a multi-GPU job.
 
 ## Reference
 
